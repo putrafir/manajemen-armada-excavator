@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import { TelemetryProvider } from "@/context/TelemetryContext";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,15 +17,15 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
 
   return (
     <TelemetryProvider>
-      <div className="flex min-h-screen">
+      <SidebarProvider className="[--app-wrapper-max-width:80rem]">
         <Sidebar />
-        <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+        <SidebarInset>
           <Header />
-          <main className="flex-1 p-8 overflow-y-auto">
+          <div className="mx-auto flex w-full max-w-(--app-wrapper-max-width) flex-1 flex-col p-4 md:p-6">
             {children}
-          </main>
-        </div>
-      </div>
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
     </TelemetryProvider>
   );
 }

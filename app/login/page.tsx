@@ -2,92 +2,164 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Hexagon, Lock, Mail, Eye, EyeOff, ShieldCheck, Cpu } from "lucide-react";
+import {
+  ArrowRight,
+  Cpu,
+  Eye,
+  EyeOff,
+  Hexagon,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
+
+import { DecorIcon } from "@/components/decor-icon";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center p-4 font-sans">
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xl max-w-md w-full p-8 space-y-6 text-center">
-        {/* Brand Logo */}
-        <div className="flex flex-col items-center">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#E65100] to-[#F57C00] flex items-center justify-center shadow-lg shadow-orange-950/30 text-white font-bold mb-3">
-            <Hexagon className="w-7 h-7 fill-white/20 stroke-[2.5]" />
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 uppercase">
-            TerraCortex
-          </h1>
-          <div className="text-[10px] tracking-widest text-slate-400 uppercase font-semibold font-sans">
-            Operations Intelligence
-          </div>
-        </div>
+    <div className="relative flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="fixed top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
 
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Sign In</h2>
-          <p className="text-xs text-slate-500 font-sans mt-1">
-            Excavator Fleet Operations Intelligence System
-          </p>
-        </div>
+      <div className="relative w-full max-w-md border bg-background p-8">
+        <DecorIcon position="top-left" />
+        <DecorIcon position="top-right" />
+        <DecorIcon position="bottom-left" />
+        <DecorIcon position="bottom-right" />
 
-        {/* Input Fields */}
-        <div className="space-y-4 text-left text-xs font-sans">
-          <div>
-            <div className="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
-              <span>Username or Email</span>
-              <span className="text-slate-400">Internal ID accepted</span>
+        <div className="space-y-6">
+          {/* Brand Logo */}
+          <div className="flex flex-col items-center text-center">
+            <div className="mb-3 flex size-10 items-center justify-center rounded-lg border bg-primary text-primary-foreground">
+              <Hexagon className="size-5" />
             </div>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input 
-                type="text" 
-                defaultValue="admin@terracortex.com" 
-                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-hidden focus:ring-1 focus:ring-orange-500 focus:bg-white"
+            <h1 className="font-heading text-base font-medium tracking-tight text-foreground">
+              TerraCortex
+            </h1>
+            <div className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
+              Operations Intelligence
+            </div>
+          </div>
+
+          <div className="space-y-1 text-center">
+            <h2 className="font-heading text-xl font-medium tracking-tight text-foreground">
+              Sign In
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Excavator Fleet Operations Intelligence System
+            </p>
+          </div>
+
+          {/* Input Fields */}
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="space-y-4 text-left text-xs"
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="login-email"
+                  className="font-mono text-[10px] text-muted-foreground uppercase"
+                >
+                  Username or Email
+                </label>
+                <span className="text-[10px] text-muted-foreground">
+                  Internal ID accepted
+                </span>
+              </div>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="login-email"
+                  name="email"
+                  autoComplete="username"
+                  type="text"
+                  defaultValue="admin@terracortex.com"
+                  className="h-9 pl-8 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="login-password"
+                  className="font-mono text-[10px] text-muted-foreground uppercase"
+                >
+                  Password
+                </label>
+                <a
+                  href="#"
+                  className="text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  Forgot password?
+                </a>
+              </div>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="login-password"
+                  name="password"
+                  autoComplete="current-password"
+                  type={showPassword ? "text" : "password"}
+                  defaultValue="password123"
+                  className="h-9 pr-9 pl-8 text-xs"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-muted-foreground"
+                >
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="keep_signed"
+                name="keep_signed"
+                defaultChecked
+                className="size-3.5 rounded accent-foreground"
               />
-            </div>
-          </div>
-
-          <div>
-            <div className="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
-              <span>Password</span>
-              <a href="#" className="text-orange-600 hover:underline">Forgot password?</a>
-            </div>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input 
-                type={showPassword ? "text" : "password"} 
-                defaultValue="password123" 
-                className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-hidden focus:ring-1 focus:ring-orange-500 focus:bg-white"
-              />
-              <button 
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              <label
+                htmlFor="keep_signed"
+                className="cursor-pointer text-xs text-muted-foreground select-none"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+                Keep me signed in for 30 days
+              </label>
             </div>
+          </form>
+
+          {/* Submit Button */}
+          <Button asChild size="lg" className="w-full">
+            <Link href="/">
+              <span>Sign In</span>
+              <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+
+          {/* Security Badges */}
+          <div className="flex items-center justify-center gap-6 border-t pt-4 text-[10px] text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5 text-emerald-500" />
+              SOC2 Type II Certified
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Cpu className="size-3.5 text-muted-foreground" />
+              Hardware FIDO2 Ready
+            </span>
           </div>
-
-          <div className="flex items-center gap-2">
-            <input type="checkbox" id="keep_signed" defaultChecked className="rounded text-orange-600 focus:ring-orange-500" />
-            <label htmlFor="keep_signed" className="text-slate-600 text-xs select-none cursor-pointer">
-              Keep me signed in for 30 days
-            </label>
-          </div>
-        </div>
-
-        {/* Submit Button */}
-        <Link href="/">
-          <button className="w-full py-3 bg-[#E65100] hover:bg-[#D84315] text-white font-bold text-sm rounded-xl shadow-md shadow-orange-950/20 transition cursor-pointer font-sans flex items-center justify-center gap-2 mt-2">
-            Sign In &rarr;
-          </button>
-        </Link>
-
-        {/* Security Badges */}
-        <div className="border-t border-slate-100 pt-4 flex items-center justify-center gap-6 text-[10px] font-sans text-slate-400">
-          <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> SOC2 Type II Certified</span>
-          <span className="flex items-center gap-1"><Cpu className="w-3.5 h-3.5 text-slate-500" /> Hardware FIDO2 Ready</span>
         </div>
       </div>
     </div>

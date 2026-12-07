@@ -1,10 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+
 import "./globals.css";
 import LayoutShell from "@/components/LayoutShell";
+import { ThemeProvider } from "@/components/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "TerraCortex — Heavy Excavator Fleet Operations Intelligence",
-  description: "AI-Powered Fleet Operations Intelligence & Severity-Weighted Maintenance System",
+  description:
+    "AI-Powered Fleet Operations Intelligence & Severity-Weighted Maintenance System",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -13,17 +24,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link 
-          href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Montserrat:wght@400;500;600;700;800&display=swap" 
-          rel="stylesheet" 
-        />
-      </head>
-      <body className="bg-[#F8FAFC] text-slate-900 min-h-screen antialiased selection:bg-orange-500 selection:text-white">
-        <LayoutShell>{children}</LayoutShell>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn(
+        "antialiased",
+        GeistMono.variable,
+        "font-sans",
+        GeistSans.variable
+      )}
+    >
+      <body>
+        <ThemeProvider>
+          <TooltipProvider>
+            <LayoutShell>{children}</LayoutShell>
+          </TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

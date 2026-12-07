@@ -2,26 +2,42 @@
 
 import React, { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
-import { 
-  Sparkles, 
-  ShieldAlert, 
-  CheckCircle2, 
-  Wrench, 
-  X, 
-  Activity, 
-  Box, 
-  Truck, 
-  Clock, 
-  ArrowRight,
-  Send,
-  FileEdit,
-  Check,
-  MessageSquare,
+import {
+  Activity,
+  AlertTriangle,
   Bot,
+  Box,
+  Check,
+  CheckCircle2,
+  Clock,
+  FileEdit,
+  Send,
+  ShieldAlert,
+  Sparkles,
+  Truck,
   User,
-  ChevronRight,
-  AlertTriangle
 } from "lucide-react";
+
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface CopilotAgentModalProps {
   isOpen: boolean;
@@ -57,7 +73,6 @@ interface UnitDiagnosticProfile {
   shiftWindow?: string;
 }
 
-
 function formatMarkdownText(t: string): string {
   if (!t) return "";
   return t
@@ -66,7 +81,12 @@ function formatMarkdownText(t: string): string {
     .trim();
 }
 
-export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }: CopilotAgentModalProps) {
+export default function CopilotAgentModal({
+  isOpen,
+  onClose,
+  onApprove,
+  unitId,
+}: CopilotAgentModalProps) {
   const [analyzing, setAnalyzing] = useState(true);
   const [activeStep, setActiveStep] = useState(0);
   const [submittingAuto, setSubmittingAuto] = useState(false);
@@ -74,7 +94,9 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
   const [agentData, setAgentData] = useState<UnitDiagnosticProfile | null>(null);
 
   // Conversational Copilot Chat state
-  const [chatMessages, setChatMessages] = useState<Array<{ sender: "user" | "copilot"; text: string }>>([]);
+  const [chatMessages, setChatMessages] = useState<
+    Array<{ sender: "user" | "copilot"; text: string }>
+  >([]);
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
 
@@ -96,10 +118,10 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
       fetch("/api/agent/diagnose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ unit_id: unitId || "EX-04" })
+        body: JSON.stringify({ unit_id: unitId || "EX-04" }),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (data.success && data.work_order) {
             const wo = data.work_order;
             const diag = data.diagnosis || {};
@@ -108,11 +130,14 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
 
             const isNoService = Boolean(
               wo.no_service_needed ||
-              diag.no_service_needed ||
-              wo.priority === "NOMINAL" ||
-              (wo.assigned_rig && wo.assigned_rig.toLowerCase().includes("no rig")) ||
-              (wo.assigned_rig && wo.assigned_rig.toLowerCase().includes("no mobile rig")) ||
-              (wo.estimated_downtime && wo.estimated_downtime.includes("0.0 Hours"))
+                diag.no_service_needed ||
+                wo.priority === "NOMINAL" ||
+                (wo.assigned_rig &&
+                  wo.assigned_rig.toLowerCase().includes("no rig")) ||
+                (wo.assigned_rig &&
+                  wo.assigned_rig.toLowerCase().includes("no mobile rig")) ||
+                (wo.estimated_downtime &&
+                  wo.estimated_downtime.includes("0.0 Hours"))
             );
 
             setAgentData({
@@ -121,13 +146,20 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
               dtc: wo.dtc || diag.dtc || "SPN 520204 / FMI 14",
               component: diag.component || "Main Hydraulic Circuit",
               freq: diag.freq || "142 Hz Resonant Peak",
-              diagnosis: wo.diagnosis || diag.diagnosis || "Active hydraulic line anomaly detected.",
+              diagnosis:
+                wo.diagnosis ||
+                diag.diagnosis ||
+                "Active hydraulic line anomaly detected.",
               confidence: wo.confidence || diag.confidence || 96,
               partName: wo.part_name || part.name || "OEM Seal Kit",
-              partSapCode: wo.part_sap_code || part.sap_code || "SAP-PARK-902-KIT",
-              partStock: wo.part_stock || `${part.on_hand || 2} Kits Available`,
-              inventoryLocation: wo.inventory_location || part.location || "Warehouse Bay 03",
-              assignedRig: wo.assigned_rig || "Mobile Rig Alpha (Heavy Hydraulics)",
+              partSapCode:
+                wo.part_sap_code || part.sap_code || "SAP-PARK-902-KIT",
+              partStock:
+                wo.part_stock || `${part.on_hand || 2} Kits Available`,
+              inventoryLocation:
+                wo.inventory_location || part.location || "Warehouse Bay 03",
+              assignedRig:
+                wo.assigned_rig || "Mobile Rig Alpha (Heavy Hydraulics)",
               category: "Hydraulic System",
               priority: (wo.priority || "CRITICAL") as any,
               noServiceNeeded: isNoService,
@@ -135,15 +167,19 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
               operatorAlert: wo.operator_alert || "Derate hydraulic cycle.",
               source: data.source,
               executionTrace: data.execution_trace,
-              stockoutCritical: Boolean(wo.stockout_critical || (wo.part_stock && wo.part_stock.includes("OUT OF STOCK"))),
+              stockoutCritical: Boolean(
+                wo.stockout_critical ||
+                  (wo.part_stock && wo.part_stock.includes("OUT OF STOCK"))
+              ),
               isSubstituted: Boolean(wo.is_substituted),
               emergencyPo: wo.emergency_po || null,
               substitutionNote: wo.substitution_note || "",
-              shiftWindow: wo.shift_window || diag.shift_window || wo.shiftWindow || ""
+              shiftWindow:
+                wo.shift_window || diag.shift_window || wo.shiftWindow || "",
             });
           }
         })
-        .catch(err => {
+        .catch((err) => {
           console.error("Copilot agent error:", err);
         })
         .finally(() => {
@@ -161,15 +197,14 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
     }
   }, [isOpen, unitId]);
 
-  if (!isOpen) return null;
-
   const currentDiag = agentData || {
     unit: unitId || "EX-04",
     model: "XCMG XE4000 Mining Shovel",
     dtc: "SPN 520204 / FMI 14 (Cavitation Collapse)",
     component: "Hydraulic Spool Valve (Main Control Block)",
     freq: "142 Hz Peak Acoustic Resonance",
-    diagnosis: "Acoustic telemetry indicates 142 Hz cavitation resonance and relief spool leakage under 34.8 MPa stall load against Hard Basalt.",
+    diagnosis:
+      "Acoustic telemetry indicates 142 Hz cavitation resonance and relief spool leakage under 34.8 MPa stall load against Hard Basalt.",
     confidence: 98,
     partName: "Parker Spool Seal Kit #PS-902",
     partSapCode: "SAP-PARK-902-KIT",
@@ -179,8 +214,9 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
     category: "Hydraulic System",
     priority: "CRITICAL" as const,
     estimatedDowntime: "2.5 Hours Field Service",
-    operatorAlert: "DERATE DIGGING ENVELOPE: Limit breakout force by 30% against Hard Basalt.",
-    source: "python_langgraph"
+    operatorAlert:
+      "DERATE DIGGING ENVELOPE: Limit breakout force by 30% against Hard Basalt.",
+    source: "python_langgraph",
   };
 
   // Chat Q&A Submit handler
@@ -219,10 +255,16 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
             is_substituted: currentDiag.isSubstituted,
             emergency_po: currentDiag.emergencyPo,
             confidence: currentDiag.confidence,
-            cmsi: currentDiag.noServiceNeeded ? 72 : (currentDiag.confidence || 94),
-            rul_hours: currentDiag.noServiceNeeded ? (currentDiag.unit === "EX-01" ? 4500 : 1200) : 28
-          }
-        })
+            cmsi: currentDiag.noServiceNeeded
+              ? 72
+              : currentDiag.confidence || 94,
+            rul_hours: currentDiag.noServiceNeeded
+              ? currentDiag.unit === "EX-01"
+                ? 4500
+                : 1200
+              : 28,
+          },
+        }),
       });
       const data = await res.json();
       if (data.reply) {
@@ -233,8 +275,10 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
         ...newMsgs,
         {
           sender: "copilot",
-          text: currentDiag.noServiceNeeded ? `Operational Status (${currentDiag.unit}): Machine is healthy and authorized to continue mining on pit face (RUL > 1,200 operating hours). Zero mechanical defect.` : `Risk Assessment: Continued high-load operation on ${currentDiag.unit} poses cavitation rupture risk. RUL is below 28h. Standby for field crew.`
-        }
+          text: currentDiag.noServiceNeeded
+            ? `Operational Status (${currentDiag.unit}): Machine is healthy and authorized to continue mining on pit face (RUL > 1,200 operating hours). Zero mechanical defect.`
+            : `Risk Assessment: Continued high-load operation on ${currentDiag.unit} poses cavitation rupture risk. RUL is below 28h. Standby for field crew.`,
+        },
       ]);
     } finally {
       setChatLoading(false);
@@ -255,13 +299,13 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
         assignedRig: currentDiag.assignedRig,
         category: currentDiag.category,
         priority: currentDiag.priority,
-        source: "LANGGRAPH_COPILOT"
+        source: "LANGGRAPH_COPILOT",
       };
 
       const res = await fetch("/api/work-orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
@@ -291,252 +335,302 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
         priority: currentDiag.priority,
         partCode: currentDiag.partSapCode,
         assignedRig: currentDiag.assignedRig,
-        notes: `Diagnostic Assessment: ${currentDiag.diagnosis}\n\nDTC: ${currentDiag.dtc}\nFrequency: ${currentDiag.freq}`
+        notes: `Diagnostic Assessment: ${currentDiag.diagnosis}\n\nDTC: ${currentDiag.dtc}\nFrequency: ${currentDiag.freq}`,
       });
     }
     onClose();
   };
 
+  const diagTone = currentDiag.noServiceNeeded
+    ? "nominal"
+    : currentDiag.priority === "WARNING"
+      ? "warning"
+      : "critical";
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs font-sans">
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
-        
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="flex max-h-[92vh] flex-col gap-0 p-0 sm:max-w-2xl">
         {/* Header Bar */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white shrink-0">
+        <DialogHeader className="shrink-0 bg-muted/30 pr-12">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-              <Sparkles className="w-5 h-5 text-white" />
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-foreground">
+              <Sparkles className="size-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sm tracking-tight">TerraCortex Operations Copilot</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <DialogTitle className="text-sm font-medium">
+                  TerraCortex Operations Copilot
+                </DialogTitle>
+                <Badge variant="secondary" className="font-mono text-[10px]">
                   Copilot Active
+                </Badge>
+              </div>
+              <DialogDescription className="mt-0.5 text-xs">
+                Autonomous Diagnostic &amp; CMMS Orchestration &bull;{" "}
+                <span className="font-mono font-medium text-foreground">
+                  {currentDiag.unit}
                 </span>
-              </div>
-              <div className="text-xs text-slate-300 font-sans mt-0.5">
-                Autonomous Diagnostic &amp; CMMS Orchestration &bull; <strong>{currentDiag.unit}</strong>
-              </div>
+              </DialogDescription>
             </div>
           </div>
-
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        </DialogHeader>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-4 text-xs font-sans">
+        <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
           {analyzing ? (
-            <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="relative">
-                <div className="w-16 h-16 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin"></div>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-indigo-600 animate-pulse" />
-                </div>
+            <div className="flex flex-col items-center justify-center space-y-4 py-10 text-center">
+              <div className="relative flex size-14 items-center justify-center">
+                <div className="size-14 animate-spin rounded-full border-2 border-muted border-t-foreground" />
+                <Sparkles className="absolute size-5 text-foreground" />
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-slate-900">Executing Diagnostic Pipeline...</h3>
-                <p className="text-xs text-slate-500">Correlating sensor telemetry, SAE J1939 DTCs, and SAP stock</p>
+                <h3 className="font-heading text-sm font-medium text-foreground">
+                  Executing Diagnostic Pipeline...
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Correlating sensor telemetry, SAE J1939 DTCs, and SAP stock
+                </p>
               </div>
 
               {/* Progress Node Stepper */}
-              <div className="w-full max-w-sm bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-left space-y-2 mt-2">
-                <div className={`flex items-center gap-2 ${activeStep >= 1 ? "text-emerald-700 font-semibold" : "opacity-40"}`}>
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-                  <span>Phase 1: Telemetry &amp; Strata Ingestion</span>
-                </div>
-                <div className={`flex items-center gap-2 ${activeStep >= 2 ? "text-emerald-700 font-semibold" : "opacity-40"}`}>
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-                  <span>Phase 2: Diagnostic &amp; SAE J1939 Reasoning</span>
-                </div>
-                <div className={`flex items-center gap-2 ${activeStep >= 3 ? "text-emerald-700 font-semibold" : "opacity-40"}`}>
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-                  <span>Phase 3: SAP MM Inventory Verification</span>
-                </div>
-                <div className={`flex items-center gap-2 ${activeStep >= 4 ? "text-emerald-700 font-semibold" : "opacity-40"}`}>
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-                  <span>Phase 4: Work Order &amp; Dispatch Synthesis</span>
-                </div>
+              <div className="w-full max-w-sm space-y-2 border bg-muted/30 p-3.5 text-left">
+                {[
+                  "Phase 1: Telemetry & Strata Ingestion",
+                  "Phase 2: Diagnostic & SAE J1939 Reasoning",
+                  "Phase 3: SAP MM Inventory Verification",
+                  "Phase 4: Work Order & Dispatch Synthesis",
+                ].map((label, idx) => {
+                  const done = activeStep >= idx + 1;
+                  return (
+                    <div
+                      key={label}
+                      className={cn(
+                        "flex items-center gap-2 text-xs transition-opacity",
+                        done
+                          ? "font-medium text-foreground"
+                          : "text-muted-foreground opacity-45"
+                      )}
+                    >
+                      <CheckCircle2
+                        className={cn(
+                          "size-3.5 shrink-0",
+                          done
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-muted-foreground"
+                        )}
+                      />
+                      <span>{label}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ) : autoSuccess ? (
-            <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
-              <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center shadow-lg ${
-                currentDiag.stockoutCritical
-                  ? "bg-rose-100 border-rose-200 text-rose-600 shadow-rose-500/20"
-                  : "bg-emerald-100 border-emerald-200 text-emerald-600 shadow-emerald-500/20"
-              }`}>
-                {currentDiag.stockoutCritical ? <AlertTriangle className="w-8 h-8 stroke-[2.5]" /> : <Check className="w-8 h-8 stroke-[2.5]" />}
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">
-                {currentDiag.stockoutCritical
-                  ? "Emergency PO Dispatched & Rig Held!"
-                  : currentDiag.noServiceNeeded
-                    ? "Operational Advisory Logged to CMMS!"
-                    : "Work Order Queued to CMMS!"}
-              </h3>
-              <p className="text-xs text-slate-600 max-w-md leading-relaxed">
-                {currentDiag.stockoutCritical
-                  ? `Emergency Expedited Purchase Order ${currentDiag.emergencyPo?.po_id || 'PO-EMG'} generated and transmitted to regional supplier. Mobile rig held on base. Machine safety lockdown directive active.`
-                  : currentDiag.noServiceNeeded
-                    ? <>Hard rock excavation load advisory officially logged to <strong>CMMS Hub Audit Trail</strong> as operational baseline. Unit <strong>{currentDiag.unit}</strong> continues production on the pit face without field crew dispatch.</>
-                    : <>Work order officially published to <strong>Maintenance CMMS Hub</strong>. Pending workshop planner validation to dispatch <strong>{currentDiag.assignedRig}</strong>.</>
-                }
-              </p>
-            </div>
+            <Empty className="py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  {currentDiag.stockoutCritical ? (
+                    <AlertTriangle className="text-rose-500" />
+                  ) : (
+                    <Check className="text-emerald-500" />
+                  )}
+                </EmptyMedia>
+                <EmptyTitle className="font-heading">
+                  {currentDiag.stockoutCritical
+                    ? "Emergency PO Dispatched & Rig Held!"
+                    : currentDiag.noServiceNeeded
+                      ? "Operational Advisory Logged to CMMS!"
+                      : "Work Order Queued to CMMS!"}
+                </EmptyTitle>
+                <EmptyDescription className="max-w-md text-xs leading-relaxed">
+                  {currentDiag.stockoutCritical ? (
+                    `Emergency Expedited Purchase Order ${currentDiag.emergencyPo?.po_id || "PO-EMG"} generated and transmitted to regional supplier. Mobile rig held on base. Machine safety lockdown directive active.`
+                  ) : currentDiag.noServiceNeeded ? (
+                    <>
+                      Hard rock excavation load advisory officially logged to{" "}
+                      <strong className="text-foreground">
+                        CMMS Hub Audit Trail
+                      </strong>{" "}
+                      as operational baseline. Unit{" "}
+                      <strong className="font-mono text-foreground">
+                        {currentDiag.unit}
+                      </strong>{" "}
+                      continues production on the pit face without field crew
+                      dispatch.
+                    </>
+                  ) : (
+                    <>
+                      Work order officially published to{" "}
+                      <strong className="text-foreground">
+                        Maintenance CMMS Hub
+                      </strong>
+                      . Pending workshop planner validation to dispatch{" "}
+                      <strong className="text-foreground">
+                        {currentDiag.assignedRig}
+                      </strong>
+                      .
+                    </>
+                  )}
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
-            <div className="space-y-4 animate-in fade-in duration-300">
+            <div className="space-y-4">
               {/* 1. Diagnostic Findings Card */}
-              <div className={`border rounded-2xl p-4 space-y-2.5 ${
-                currentDiag.noServiceNeeded
-                  ? "bg-emerald-50/70 border-emerald-200"
-                  : currentDiag.priority === "WARNING"
-                    ? "bg-amber-50/70 border-amber-200"
-                    : "bg-rose-50/70 border-rose-200"
-              }`}>
+              <div
+                className={cn(
+                  "space-y-2.5 border p-4",
+                  diagTone === "nominal"
+                    ? "border-emerald-500/25 bg-emerald-500/5"
+                    : diagTone === "warning"
+                      ? "border-amber-500/25 bg-amber-500/5"
+                      : "border-rose-500/25 bg-rose-500/5"
+                )}
+              >
                 <div className="flex items-center justify-between gap-3">
-                  <div className={`flex items-center gap-2 font-bold min-w-0 ${
-                    currentDiag.noServiceNeeded
-                      ? "text-emerald-900"
-                      : currentDiag.priority === "WARNING"
-                        ? "text-amber-900"
-                        : "text-rose-900"
-                  }`}>
+                  <div className="flex min-w-0 items-center gap-2 font-medium text-foreground">
                     {currentDiag.noServiceNeeded ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     ) : currentDiag.priority === "WARNING" ? (
-                      <Activity className="w-4 h-4 text-amber-600 shrink-0" />
+                      <Activity className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
                     ) : (
-                      <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+                      <ShieldAlert className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
                     )}
-                    <span className="truncate">Diagnostic Assessment &bull; {currentDiag.component}</span>
+                    <span className="truncate">
+                      Diagnostic Assessment &bull; {currentDiag.component}
+                    </span>
                   </div>
-                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full font-mono whitespace-nowrap shrink-0 ${
-                    currentDiag.noServiceNeeded
-                      ? "bg-emerald-200/80 text-emerald-900"
-                      : currentDiag.priority === "WARNING"
-                        ? "bg-amber-200/80 text-amber-900"
-                        : "bg-rose-200/80 text-rose-900"
-                  }`}>
+                  <StatusBadge tone={diagTone} className="font-mono text-[10px]">
                     {currentDiag.confidence}% Confidence
-                  </span>
+                  </StatusBadge>
                 </div>
 
-                <div className="text-slate-800 text-[11px] leading-relaxed">
+                <p className="text-xs leading-relaxed text-foreground/90">
                   {currentDiag.diagnosis}
-                </div>
+                </p>
 
-                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-rose-200/60 text-[10px]">
+                <div className="grid grid-cols-2 gap-3 border-t border-border/60 pt-2.5 text-[11px]">
                   <div>
-                    <span className="text-slate-500 uppercase block font-semibold">SAE DTC Code</span>
-                    <span className="font-mono font-bold text-rose-800">{currentDiag.dtc}</span>
+                    <span className="block font-mono text-[10px] text-muted-foreground uppercase">
+                      SAE DTC Code
+                    </span>
+                    <span className="font-mono font-medium text-foreground">
+                      {currentDiag.dtc}
+                    </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 uppercase block font-semibold">Sensor Anomaly</span>
-                    <span className="font-bold text-slate-900">{currentDiag.freq}</span>
+                    <span className="block font-mono text-[10px] text-muted-foreground uppercase">
+                      Sensor Anomaly
+                    </span>
+                    <span className="font-medium text-foreground">
+                      {currentDiag.freq}
+                    </span>
                   </div>
                 </div>
               </div>
 
               {/* 2. Coordinated Action Plan */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {/* SAP Part Allocation (With Autonomous Stockout & Substitution Support) */}
-                <div className={`border rounded-2xl p-4 space-y-2 shadow-2xs transition-all ${
-                  currentDiag.stockoutCritical
-                    ? "bg-rose-50/70 border-rose-300"
-                    : currentDiag.isSubstituted
-                      ? "bg-amber-50/70 border-amber-300"
-                      : "bg-white border-slate-200/90"
-                }`}>
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <div className="flex items-center gap-2 font-bold text-slate-800">
-                      <Box className={`w-3.5 h-3.5 ${currentDiag.stockoutCritical ? "text-rose-600" : currentDiag.isSubstituted ? "text-amber-600" : "text-sky-600"}`} />
+              <div className="grid grid-cols-1 gap-px bg-border p-px md:grid-cols-2">
+                {/* SAP Part Allocation */}
+                <div className="space-y-2.5 bg-background p-4">
+                  <div className="flex items-center justify-between gap-2 border-b pb-2">
+                    <div className="flex items-center gap-2 font-medium text-foreground">
+                      <Box className="size-3.5 text-muted-foreground" />
                       <span>Verified SAP MM Spare Part</span>
                     </div>
                     {currentDiag.stockoutCritical ? (
-                      <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full border border-rose-300 flex items-center gap-1 animate-pulse">
-                        <AlertTriangle className="w-3 h-3" /> STOCKOUT
-                      </span>
+                      <StatusBadge tone="critical" dot pulse className="text-[10px]">
+                        STOCKOUT
+                      </StatusBadge>
                     ) : currentDiag.isSubstituted ? (
-                      <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">
-                        ⚡ OEM Substitute
-                      </span>
+                      <StatusBadge tone="warning" className="text-[10px]">
+                        OEM Substitute
+                      </StatusBadge>
                     ) : null}
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 text-xs">{currentDiag.partName}</div>
-                    <div className="text-[10px] text-slate-500 font-mono mt-0.5">Code: {currentDiag.partSapCode}</div>
+                    <div className="text-xs font-medium text-foreground">
+                      {currentDiag.partName}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+                      Code: {currentDiag.partSapCode}
+                    </div>
                   </div>
-                  <div className={`text-[10px] p-2 rounded-lg border flex items-center justify-between ${
-                    currentDiag.stockoutCritical
-                      ? "bg-rose-100/70 text-rose-900 border-rose-200 font-semibold"
-                      : currentDiag.isSubstituted
-                        ? "bg-amber-100/70 text-amber-900 border-amber-200"
-                        : "bg-sky-50 text-sky-800 border-sky-100"
-                  }`}>
-                    <span>{currentDiag.inventoryLocation}</span>
-                    <span className="font-bold">{currentDiag.partStock}</span>
+                  <div
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border px-2.5 py-2 text-[11px]",
+                      currentDiag.stockoutCritical
+                        ? "border-rose-500/25 bg-rose-500/5 text-rose-600 dark:text-rose-400"
+                        : currentDiag.isSubstituted
+                          ? "border-amber-500/25 bg-amber-500/5 text-amber-700 dark:text-amber-400"
+                          : "bg-muted/40 text-foreground"
+                    )}
+                  >
+                    <span className="text-muted-foreground">
+                      {currentDiag.inventoryLocation}
+                    </span>
+                    <span className="font-medium">{currentDiag.partStock}</span>
                   </div>
 
-                  {/* Stockout Critical Emergency PO Card */}
                   {currentDiag.stockoutCritical && (
-                    <div className="p-2 rounded-lg bg-rose-200/60 border border-rose-300 text-[10px] text-rose-950 space-y-1">
-                      <div className="font-bold flex items-center justify-between">
+                    <div className="space-y-1 border border-rose-500/30 bg-rose-500/10 p-2.5 text-[10px] text-rose-700 dark:text-rose-300">
+                      <div className="flex items-center justify-between font-medium">
                         <span>Autonomous Emergency PO:</span>
-                        <span className="font-mono bg-rose-300 px-1 rounded">{currentDiag.emergencyPo?.po_id || `PO-EMG-${currentDiag.unit.replace('-', '')}`}</span>
+                        <span className="font-mono">
+                          {currentDiag.emergencyPo?.po_id ||
+                            `PO-EMG-${currentDiag.unit.replace("-", "")}`}
+                        </span>
                       </div>
-                      <div className="text-[9px] text-rose-800">
-                        Lead Time: <strong>{currentDiag.emergencyPo?.vendor_eta || '4-6 Hours Air Freight'}</strong> &bull; Mobilization: Rig Held at Workshop
+                      <div className="opacity-90">
+                        Lead Time:{" "}
+                        <strong>
+                          {currentDiag.emergencyPo?.vendor_eta ||
+                            "4-6 Hours Air Freight"}
+                        </strong>{" "}
+                        &bull; Rig Held at Workshop
                       </div>
                     </div>
                   )}
 
-                  {/* Substitution Badge */}
                   {currentDiag.isSubstituted && currentDiag.substitutionNote && (
-                    <div className="p-2 rounded-lg bg-amber-100/70 border border-amber-200 text-[10px] text-amber-900 leading-snug">
+                    <div className="border border-amber-500/25 bg-amber-500/5 p-2 text-[10px] leading-snug text-amber-700 dark:text-amber-300">
                       {currentDiag.substitutionNote}
                     </div>
                   )}
                 </div>
 
                 {/* Dispatch Crew & RUL */}
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2 shadow-2xs">
-                  <div className="flex items-center gap-2 font-bold text-slate-800 border-b border-slate-100 pb-2">
-                    <Truck className="w-3.5 h-3.5 text-orange-600" />
+                <div className="space-y-2.5 bg-background p-4">
+                  <div className="flex items-center gap-2 border-b pb-2 font-medium text-foreground">
+                    <Truck className="size-3.5 text-muted-foreground" />
                     <span>Assigned Mobile Workshop Rig</span>
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 text-xs">{currentDiag.assignedRig}</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">Estimated Service Downtime: {currentDiag.estimatedDowntime}</div>
+                    <div className="text-xs font-medium text-foreground">
+                      {currentDiag.assignedRig}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">
+                      Estimated Service Downtime:{" "}
+                      {currentDiag.estimatedDowntime}
+                    </div>
                   </div>
-                  <div className={`text-[10px] p-2 rounded-lg border flex items-center gap-1.5 ${
-                    currentDiag.noServiceNeeded
-                      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                      : currentDiag.stockoutCritical
-                        ? "bg-rose-50 text-rose-900 border-rose-200"
-                        : (currentDiag.shiftWindow && (currentDiag.shiftWindow.includes("18:00") || currentDiag.shiftWindow.includes("06:00") || currentDiag.shiftWindow.includes("12:00")))
-                          ? "bg-orange-50 text-orange-900 border-orange-200"
-                          : "bg-amber-50 text-amber-800 border-amber-100"
-                  }`}>
-                    <Clock className={`w-3 h-3 shrink-0 ${
+                  <div
+                    className={cn(
+                      "flex items-center gap-2 border px-2.5 py-2 text-[11px]",
                       currentDiag.noServiceNeeded
-                        ? "text-emerald-600"
+                        ? "border-emerald-500/25 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400"
                         : currentDiag.stockoutCritical
-                          ? "text-rose-600"
-                          : (currentDiag.shiftWindow && (currentDiag.shiftWindow.includes("18:00") || currentDiag.shiftWindow.includes("06:00") || currentDiag.shiftWindow.includes("12:00")))
-                            ? "text-orange-600"
-                            : "text-amber-600"
-                    }`} />
-                    <span className="font-semibold">
+                          ? "border-rose-500/25 bg-rose-500/5 text-rose-600 dark:text-rose-400"
+                          : "border-amber-500/25 bg-amber-500/5 text-amber-700 dark:text-amber-400"
+                    )}
+                  >
+                    <Clock className="size-3.5 shrink-0" />
+                    <span className="font-medium">
                       {currentDiag.noServiceNeeded
                         ? `Shift Window: ${currentDiag.shiftWindow || "Continuous Operation (No Workshop Interruption)"}`
                         : currentDiag.stockoutCritical
-                          ? "Shift Window: Rig Held at Base • Machine Shutdown Required"
+                          ? "Shift Window: Rig Held at Base · Machine Shutdown Required"
                           : `Shift Window: ${currentDiag.shiftWindow || "Immediate Work Stop Required"}`}
                     </span>
                   </div>
@@ -544,80 +638,132 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
               </div>
 
               {/* 3. In-Cab Operator Directive */}
-              <div className="bg-indigo-50/60 border border-indigo-200/80 rounded-2xl p-3.5 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                  <Send className="w-3.5 h-3.5" />
+              <div className="flex items-start gap-3 border bg-muted/30 p-3.5">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background text-foreground">
+                  <Send className="size-3.5" />
                 </div>
                 <div className="space-y-0.5">
-                  <div className="font-bold text-indigo-950 text-xs">Automated In-Cab Tablet Directive</div>
-                  <div className="text-[11px] text-indigo-900/90 leading-relaxed">
+                  <div className="text-xs font-medium text-foreground">
+                    Automated In-Cab Tablet Directive
+                  </div>
+                  <div className="text-xs leading-relaxed text-muted-foreground">
                     {currentDiag.operatorAlert}
                   </div>
                 </div>
               </div>
 
               {/* 4. Interactive Copilot Chat Q&A Section */}
-              <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 space-y-3">
+              <div className="space-y-3 border bg-muted/20 p-3.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                    <Bot className="w-4 h-4 text-indigo-600" />
+                  <div className="flex items-center gap-1.5 font-medium text-foreground">
+                    <Bot className="size-4 text-muted-foreground" />
                     <span>Ask Fleet Copilot (Interactive Q&amp;A)</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-medium">Autonomous Intelligence Engine</span>
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    Autonomous Intelligence Engine
+                  </span>
                 </div>
 
                 {/* Quick Prompts Chips */}
                 <div className="flex flex-wrap gap-1.5">
-                  <button
-                    onClick={() => handleSendChat("What is the operational risk if EX-04 keeps digging?")}
-                    className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-semibold text-slate-700 transition cursor-pointer"
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="cursor-pointer"
+                    onClick={() =>
+                      handleSendChat(
+                        "What is the operational risk if EX-04 keeps digging?"
+                      )
+                    }
                   >
                     Assess Breakdown Risk &rarr;
-                  </button>
-                  <button
-                    onClick={() => handleSendChat("Are replacement spare parts in stock at the warehouse?")}
-                    className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-semibold text-slate-700 transition cursor-pointer"
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="cursor-pointer"
+                    onClick={() =>
+                      handleSendChat(
+                        "Are replacement spare parts in stock at the warehouse?"
+                      )
+                    }
                   >
                     Check Parts Stock &rarr;
-                  </button>
-                  <button
-                    onClick={() => handleSendChat("How long will the repair downtime take?")}
-                    className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-semibold text-slate-700 transition cursor-pointer"
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="cursor-pointer"
+                    onClick={() =>
+                      handleSendChat("How long will the repair downtime take?")
+                    }
                   >
                     Estimated Downtime &rarr;
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Chat History */}
                 {chatMessages.length > 0 && (
-                  <div className="max-h-60 overflow-y-auto space-y-2 p-2.5 bg-white rounded-xl border border-slate-200/70 text-[11px]">
+                  <div className="max-h-60 space-y-2 overflow-y-auto border bg-background p-2.5 text-xs">
                     {chatMessages.map((msg, idx) => (
                       <div
                         key={idx}
-                        className={`p-2 rounded-lg flex items-start gap-2 ${
-                          msg.sender === "user" ? "bg-slate-100 text-slate-900 ml-4" : "bg-indigo-50/80 text-indigo-950 mr-4 border border-indigo-100"
-                        }`}
+                        className={cn(
+                          "flex items-start gap-2 rounded-md border p-2.5",
+                          msg.sender === "user"
+                            ? "ml-4 bg-muted/60 text-foreground"
+                            : "mr-4 bg-background text-foreground"
+                        )}
                       >
                         {msg.sender === "user" ? (
-                          <User className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                          <User className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                         ) : (
-                          <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                          <Sparkles className="mt-0.5 size-3.5 shrink-0 text-foreground" />
                         )}
-                        <div className="flex-1 overflow-hidden leading-relaxed text-[11px]">
+                        <div className="flex-1 overflow-hidden text-xs leading-relaxed">
                           {msg.sender === "user" ? (
-                            <span className="font-medium text-slate-800">{msg.text}</span>
+                            <span className="font-medium text-foreground">
+                              {msg.text}
+                            </span>
                           ) : (
-                            <div className="prose prose-xs max-w-none text-indigo-950">
+                            <div className="max-w-none text-foreground">
                               <ReactMarkdown
                                 components={{
-                                  p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
-                                  strong: ({ children }) => <strong className="font-bold text-indigo-950">{children}</strong>,
-                                  em: ({ children }) => <em className="italic text-indigo-900 font-medium">{children}</em>,
-                                  ol: ({ children }) => <ol className="list-decimal pl-4 my-2 space-y-1.5 font-normal">{children}</ol>,
-                                  ul: ({ children }) => <ul className="list-disc pl-4 my-2 space-y-1.5 font-normal">{children}</ul>,
-                                  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                                  p: ({ children }) => (
+                                    <p className="mb-2 leading-relaxed last:mb-0">
+                                      {children}
+                                    </p>
+                                  ),
+                                  strong: ({ children }) => (
+                                    <strong className="font-semibold text-foreground">
+                                      {children}
+                                    </strong>
+                                  ),
+                                  em: ({ children }) => (
+                                    <em className="italic text-muted-foreground">
+                                      {children}
+                                    </em>
+                                  ),
+                                  ol: ({ children }) => (
+                                    <ol className="my-2 list-decimal space-y-1.5 pl-4">
+                                      {children}
+                                    </ol>
+                                  ),
+                                  ul: ({ children }) => (
+                                    <ul className="my-2 list-disc space-y-1.5 pl-4">
+                                      {children}
+                                    </ul>
+                                  ),
+                                  li: ({ children }) => (
+                                    <li className="leading-relaxed">
+                                      {children}
+                                    </li>
+                                  ),
                                   code: ({ children }) => (
-                                    <code className="bg-indigo-100/80 text-indigo-900 px-1 py-0.5 rounded text-[10px] font-mono">
+                                    <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
                                       {children}
                                     </code>
                                   ),
@@ -631,8 +777,8 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
                       </div>
                     ))}
                     {chatLoading && (
-                      <div className="text-[10px] text-slate-400 italic flex items-center gap-1.5 p-1">
-                        <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+                      <div className="flex items-center gap-1.5 p-1 text-[11px] text-muted-foreground italic">
+                        <span className="size-1.5 animate-ping rounded-full bg-foreground" />
                         <span>Agent is reasoning...</span>
                       </div>
                     )}
@@ -641,21 +787,25 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
 
                 {/* Chat Input Field */}
                 <div className="flex items-center gap-2">
-                  <input
+                  <Input
                     type="text"
+                    id="copilot-chat-input"
+                    aria-label="Ask Fleet Copilot"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSendChat()}
                     placeholder="Ask about risk, spare parts, or downtime..."
-                    className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="flex-1 bg-background text-xs"
                   />
-                  <button
+                  <Button
+                    type="button"
+                    size="sm"
                     onClick={() => handleSendChat()}
                     disabled={chatLoading || !chatInput.trim()}
-                    className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold rounded-xl transition cursor-pointer flex items-center gap-1"
+                    className="cursor-pointer"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
+                    <Send />
+                  </Button>
                 </div>
               </div>
             </div>
@@ -664,56 +814,66 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
 
         {/* Modal Actions Footer */}
         {!autoSuccess && !analyzing && (
-          <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <DialogFooter className="shrink-0 sm:justify-between">
             {currentDiag.noServiceNeeded ? (
               <>
-                <div className="flex items-center gap-2 text-emerald-800 text-xs font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="size-4 shrink-0" />
                   <span>
-                    Unit Operational &bull; No CMMS Work Order Required (In-cab derate advisory active)
+                    Unit Operational &bull; No CMMS Work Order Required (In-cab
+                    derate advisory active)
                   </span>
                 </div>
 
-                <button
+                <Button
+                  type="button"
+                  size="sm"
                   onClick={onClose}
-                  className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                  className="cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Acknowledge &amp; Close</span>
-                </button>
+                  <Check />
+                  Acknowledge &amp; Close
+                </Button>
               </>
             ) : (
               <>
-                <button
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                  className="cursor-pointer"
                 >
                   Dismiss
-                </button>
+                </Button>
 
-                <div className="flex items-center gap-2.5">
-                  <button
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={handleEditManually}
-                    className="px-4 py-2 text-xs font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
                     title="Open Manual Form with these details pre-filled"
+                    className="cursor-pointer"
                   >
-                    <FileEdit className="w-3.5 h-3.5 text-slate-600" />
-                    <span>Customize in Manual Form</span>
-                  </button>
+                    <FileEdit />
+                    Customize in Manual Form
+                  </Button>
 
-                  <button
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={
+                      currentDiag.stockoutCritical ? "destructive" : "default"
+                    }
                     onClick={handleAutoDispatch}
                     disabled={submittingAuto}
-                    className={`px-5 py-2 text-xs font-bold text-white shadow-md rounded-xl transition cursor-pointer disabled:opacity-50 flex items-center gap-2 ${
-                      currentDiag.stockoutCritical
-                        ? "bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 shadow-rose-500/20"
-                        : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-indigo-500/20"
-                    }`}
+                    className="cursor-pointer"
                   >
                     {currentDiag.stockoutCritical ? (
-                      <AlertTriangle className="w-4 h-4" />
+                      <AlertTriangle />
                     ) : (
-                      <Sparkles className="w-4 h-4" />
+                      <Sparkles />
                     )}
                     <span>
                       {submittingAuto
@@ -722,16 +882,15 @@ export default function CopilotAgentModal({ isOpen, onClose, onApprove, unitId }
                           : "Queueing to CMMS..."
                         : currentDiag.stockoutCritical
                           ? "Dispatch Emergency PO & Hold Rig"
-                          : "Authorize & Queue to CMMS Hub"
-                      }
+                          : "Authorize & Queue to CMMS Hub"}
                     </span>
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
-          </div>
+          </DialogFooter>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

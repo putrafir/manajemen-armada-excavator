@@ -3,23 +3,35 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  ShieldAlert,
-  MapPin,
-  Layers,
   Activity,
   AlertTriangle,
-  HardHat,
-  Radio,
-  Truck,
-  Compass,
   ArrowUpRight,
+  Compass,
+  Layers,
+  MapPin,
   Mountain,
-  CheckCircle2,
-  PhoneCall,
   Navigation,
-  ChevronDown
+  PhoneCall,
+  Radio,
+  ShieldAlert,
+  Truck,
+  X,
 } from "lucide-react";
+
+import { DashboardCard } from "@/components/dashboard-card";
+import { HairlineGrid } from "@/components/shared/hairline-grid";
+import { PageHeaderCard } from "@/components/shared/page-header-card";
+import { SegmentedTabs } from "@/components/shared/segmented-tabs";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
+import {
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useTelemetry } from "@/context/TelemetryContext";
+import { cn } from "@/lib/utils";
 
 interface PitConfig {
   id: string;
@@ -73,25 +85,17 @@ export default function FleetMapPage() {
   }, []);
 
   // Layer toggles
-  const [layerThermal, setLayerThermal] = useState(false);
+  const [layerThermal] = useState(false);
+  void layerThermal;
   const [layerCavitation, setLayerCavitation] = useState(true);
   const [layerContours, setLayerContours] = useState(true);
 
   const { telemetry, pitScope, setPitScope } = useTelemetry();
 
-  // Sync with global pit scope if selected from header
-  React.useEffect(() => {
-    if (pitScope && pitScope !== "ALL" && pits[pitScope]) {
-      setActivePitId(pitScope);
-      const targetPit = pits[pitScope];
-      if (targetPit && targetPit.units.length > 0) {
-        setSelectedUnitId(targetPit.units[0].id);
-      }
-    }
-  }, [pitScope]);
   const ex04Live = telemetry?.units["EX-04"];
   const ex04Cmsi = ex04Live?.cmsi ?? 94.0;
-  const ex04Status: "critical" | "warning" | "nominal" = ex04Cmsi >= 90 ? "critical" : ex04Cmsi >= 70 ? "warning" : "nominal";
+  const ex04Status: "critical" | "warning" | "nominal" =
+    ex04Cmsi >= 90 ? "critical" : ex04Cmsi >= 70 ? "warning" : "nominal";
 
   const pits: Record<string, PitConfig> = {
     "pit-4": {
@@ -104,7 +108,8 @@ export default function FleetMapPage() {
       rockStratum: "Dense Basalt (184 MPa)",
       rockMpa: 184,
       baseColor: "#F8FAFC",
-      description: "Deep open-cut basin with high compressive basalt strata and active loading benches.",
+      description:
+        "Deep open-cut basin with high compressive basalt strata and active loading benches.",
       units: [
         {
           id: "EX-04",
@@ -114,9 +119,21 @@ export default function FleetMapPage() {
           cmsi: ex04Cmsi,
           model: "XCMG XE4000 Mining Shovel",
           sn: "XCMG-8829-PX",
-          badge: ex04Status === "critical" ? "Critical Anomaly" : ex04Status === "warning" ? "Elevated Load" : "Nominal State",
-          title: ex04Status === "critical" ? "Hydraulic Cavitation Detected" : ex04Status === "warning" ? "Elevated Hydraulic Load" : "Normal Hydraulic State",
-          detail: ex04Live?.anomaly_detail || "Relief pressure spike on 184 MPa Basalt stratum.",
+          badge:
+            ex04Status === "critical"
+              ? "Critical Anomaly"
+              : ex04Status === "warning"
+                ? "Elevated Load"
+                : "Nominal State",
+          title:
+            ex04Status === "critical"
+              ? "Hydraulic Cavitation Detected"
+              : ex04Status === "warning"
+                ? "Elevated Hydraulic Load"
+                : "Normal Hydraulic State",
+          detail:
+            ex04Live?.anomaly_detail ||
+            "Relief pressure spike on 184 MPa Basalt stratum.",
           site: "Pit 4 Bench 12B (Floor)",
           elevation: "-140.40m RL",
           rock: "Hard Basalt (184 MPa)",
@@ -126,7 +143,7 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 04 (North Pit Dispatch)",
           pairedTruck: "Cat 797F (HT-18)",
-          cycleProgress: "14 of 24 Target Dumps"
+          cycleProgress: "14 of 24 Target Dumps",
         },
         {
           id: "EX-08",
@@ -138,7 +155,8 @@ export default function FleetMapPage() {
           sn: "XCMG-8910-MT",
           badge: "Thermal Excursion",
           title: "Oil Cooler Radiator Thermal Spike",
-          detail: "Severe thermal excursion 98.4°C exceeding relief limit near upper bench dump.",
+          detail:
+            "Severe thermal excursion 98.4°C exceeding relief limit near upper bench dump.",
           site: "Pit 4 Upper Waste Dump",
           elevation: "-60.20m RL",
           rock: "Weathered Sandstone (92 MPa)",
@@ -148,7 +166,7 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 04 (North Pit Dispatch)",
           pairedTruck: "Cat 789D (HT-22)",
-          cycleProgress: "11 of 20 Target Dumps"
+          cycleProgress: "11 of 20 Target Dumps",
         },
         {
           id: "EX-31",
@@ -170,9 +188,9 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 04 (North Pit Dispatch)",
           pairedTruck: "Hitachi EH5000 (HT-04)",
-          cycleProgress: "20 of 24 Target Dumps"
-        }
-      ]
+          cycleProgress: "20 of 24 Target Dumps",
+        },
+      ],
     },
     "pit-2": {
       id: "pit-2",
@@ -184,7 +202,8 @@ export default function FleetMapPage() {
       rockStratum: "Banded Iron Formation (145 MPa)",
       rockMpa: 145,
       baseColor: "#F1F5F9",
-      description: "Steep terraced west wall with dynamic grade transit and high centrifugal slew stresses.",
+      description:
+        "Steep terraced west wall with dynamic grade transit and high centrifugal slew stresses.",
       units: [
         {
           id: "EX-12",
@@ -196,7 +215,8 @@ export default function FleetMapPage() {
           sn: "XCMG-7104-AZ",
           badge: "Critical Slew Shock",
           title: "Slew Bearing Harmonic Spike",
-          detail: "88 Hz radial vibration on swing gear with severe centrifugal torque on -140m grade.",
+          detail:
+            "88 Hz radial vibration on swing gear with severe centrifugal torque on -140m grade.",
           site: "Pit 2 Bench 09A",
           elevation: "-110.00m RL",
           rock: "Banded Iron Formation (145 MPa)",
@@ -206,7 +226,7 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 02 (West Wall Dispatch)",
           pairedTruck: "Komatsu 930E (HT-09)",
-          cycleProgress: "18 of 24 Target Dumps"
+          cycleProgress: "18 of 24 Target Dumps",
         },
         {
           id: "EX-17",
@@ -218,7 +238,8 @@ export default function FleetMapPage() {
           sn: "XCMG-4412-MK",
           badge: "Relief Pressure Surge",
           title: "Main Relief Valve Flutter (155 Hz)",
-          detail: "Heavy stall oscillation against hard Quartzite vein in deep sump.",
+          detail:
+            "Heavy stall oscillation against hard Quartzite vein in deep sump.",
           site: "Pit 2 Deep Sump Floor",
           elevation: "-168.20m RL",
           rock: "Quartz Basalt (178 MPa)",
@@ -228,9 +249,9 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 02 (West Wall Dispatch)",
           pairedTruck: "Cat 797F (HT-12)",
-          cycleProgress: "9 of 24 Target Dumps"
-        }
-      ]
+          cycleProgress: "9 of 24 Target Dumps",
+        },
+      ],
     },
     "pit-1": {
       id: "pit-1",
@@ -242,7 +263,8 @@ export default function FleetMapPage() {
       rockStratum: "Quartzite Vein (138 MPa)",
       rockMpa: 138,
       baseColor: "#F8FAFC",
-      description: "Upper bench pre-stripping sector preparing bench lines for deep extraction.",
+      description:
+        "Upper bench pre-stripping sector preparing bench lines for deep extraction.",
       units: [
         {
           id: "EX-27",
@@ -254,7 +276,8 @@ export default function FleetMapPage() {
           sn: "XCMG-2741-BK",
           badge: "Cylinder Bypass",
           title: "Boom Cylinder Bypass Flow Drop",
-          detail: "12.4 L/min internal drop detected during descent. Wiper pack wear.",
+          detail:
+            "12.4 L/min internal drop detected during descent. Wiper pack wear.",
           site: "Pit 1 Bench 06C",
           elevation: "-85.00m RL",
           rock: "Quartzite Vein (138 MPa)",
@@ -264,9 +287,9 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 01 (Pre-Strip Dispatch)",
           pairedTruck: "Komatsu 830E (HT-07)",
-          cycleProgress: "15 of 24 Target Dumps"
-        }
-      ]
+          cycleProgress: "15 of 24 Target Dumps",
+        },
+      ],
     },
     "pit-3": {
       id: "pit-3",
@@ -278,7 +301,8 @@ export default function FleetMapPage() {
       rockStratum: "Pyrite Shale (162 MPa)",
       rockMpa: 162,
       baseColor: "#F1F5F9",
-      description: "Highwall extraction zone with radar slope displacement monitoring.",
+      description:
+        "Highwall extraction zone with radar slope displacement monitoring.",
       units: [
         {
           id: "EX-33",
@@ -290,7 +314,8 @@ export default function FleetMapPage() {
           sn: "XCMG-7733-PL",
           badge: "Pinion Shock",
           title: "Slew Pinion Gearbox Shockwave",
-          detail: "138 Hz harmonic pinion shock on grade transition. High structural stress.",
+          detail:
+            "138 Hz harmonic pinion shock on grade transition. High structural stress.",
           site: "Pit 3 Bench 10 East",
           elevation: "-125.50m RL",
           rock: "Pyrite Shale (162 MPa)",
@@ -300,7 +325,7 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 03 (East Pit Dispatch)",
           pairedTruck: "Cat 793F (HT-29)",
-          cycleProgress: "8 of 20 Target Dumps"
+          cycleProgress: "8 of 20 Target Dumps",
         },
         {
           id: "EX-19",
@@ -312,7 +337,8 @@ export default function FleetMapPage() {
           sn: "XCMG-9210-WD",
           badge: "Nominal State",
           title: "Standard Digging Cycle",
-          detail: "Digging soft overburden bench. All sensor baselines nominal.",
+          detail:
+            "Digging soft overburden bench. All sensor baselines nominal.",
           site: "Pit 3 Overburden Terrace",
           elevation: "-100.00m RL",
           rock: "Soft Overburden (48 MPa)",
@@ -322,14 +348,28 @@ export default function FleetMapPage() {
           shift: "Shift Alpha (06:00 - 18:00)",
           vhfChannel: "Ch. 03 (East Pit Dispatch)",
           pairedTruck: "Komatsu 830E (HT-15)",
-          cycleProgress: "16 of 24 Target Dumps"
-        }
-      ]
-    }
+          cycleProgress: "16 of 24 Target Dumps",
+        },
+      ],
+    },
   };
 
+  // Sync with global pit scope if selected from header
+  React.useEffect(() => {
+    if (pitScope && pitScope !== "ALL" && pits[pitScope]) {
+      setActivePitId(pitScope);
+      const targetPit = pits[pitScope];
+      if (targetPit && targetPit.units.length > 0) {
+        setSelectedUnitId(targetPit.units[0].id);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pitScope]);
+
   const currentPit = pits[activePitId] || pits["pit-4"];
-  const currentUnit = currentPit.units.find((u) => u.id === selectedUnitId) || currentPit.units[0];
+  const currentUnit =
+    currentPit.units.find((u) => u.id === selectedUnitId) ||
+    currentPit.units[0];
 
   const handlePitChange = (pitId: string) => {
     setActivePitId(pitId);
@@ -341,152 +381,169 @@ export default function FleetMapPage() {
   };
 
   const handleRadioCall = () => {
-    setDispatchAlert(`VHF Radio link opened on ${currentUnit.vhfChannel}. Operator ${currentUnit.operator} acknowledged.`);
+    setDispatchAlert(
+      `VHF Radio link opened on ${currentUnit.vhfChannel}. Operator ${currentUnit.operator} acknowledged.`
+    );
     setTimeout(() => setDispatchAlert(null), 4000);
   };
 
   const handleReroute = () => {
-    setDispatchAlert(`Reroute instruction issued for ${currentUnit.id} to transition to lower-stress Bench.`);
+    setDispatchAlert(
+      `Reroute instruction issued for ${currentUnit.id} to transition to lower-stress Bench.`
+    );
     setTimeout(() => setDispatchAlert(null), 4500);
   };
 
+  const unitTone =
+    currentUnit.status === "critical"
+      ? "critical"
+      : currentUnit.status === "warning"
+        ? "warning"
+        : "nominal";
+
   return (
-    <div className="space-y-6 max-w-[1560px] mx-auto font-sans pb-12">
-      {/* 1. Geotechnical Pit Header Bar with Pit Switcher */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/70 p-5 rounded-2xl shadow-[0_1px_2px_0_rgba(0,0,0,0.02)]">
-        <div>
-          <div className="text-[10px] font-sans font-bold uppercase tracking-widest text-orange-600 flex items-center gap-1.5">
-            <span>Geotechnical Spatial Telemetry</span>
-            <span>&bull;</span>
-            <span className="text-slate-400 font-mono">{currentPit.code}</span>
-          </div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight mt-1 flex items-center gap-2">
-            <Compass className="w-5 h-5 text-orange-600" />
-            {currentPit.name}
-          </h1>
-          <p className="text-xs text-slate-500 mt-1 font-sans">
-            {currentPit.description}
-          </p>
-        </div>
+    <div className="pb-8">
+      <HairlineGrid className="xl:grid-cols-12">
+        {/* 1. Geotechnical Pit Header */}
+        <PageHeaderCard
+          eyebrow={
+            <>
+              <span>Geotechnical Spatial Telemetry</span>
+              <span>&bull;</span>
+              <span className="font-mono">{currentPit.code}</span>
+            </>
+          }
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Compass className="size-4 text-muted-foreground" />
+              {currentPit.name}
+            </span>
+          }
+          description={currentPit.description}
+          actions={
+            <>
+              <SegmentedTabs
+                value={activePitId}
+                onChange={handlePitChange}
+                items={Object.values(pits).map((p) => ({
+                  value: p.id,
+                  label: p.code.replace("PIL-", ""),
+                }))}
+              />
+              <StatusBadge tone="nominal" dot pulse className="h-7 px-2.5 text-xs">
+                RTK Lock: &plusmn;2.4cm Fix
+              </StatusBadge>
+            </>
+          }
+        />
 
-        {/* Interactive Pit Switcher Dropdown */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 p-1.5 rounded-xl text-xs">
-            <span className="text-slate-400 font-semibold px-1 text-[11px]">Active Pit:</span>
-            <div className="flex items-center gap-1">
-              {Object.values(pits).map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => handlePitChange(p.id)}
-                  className={`px-3 py-1.5 rounded-lg font-bold text-xs transition cursor-pointer ${
-                    activePitId === p.id
-                      ? "bg-orange-600 text-white shadow-xs"
-                      : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/60"
-                  }`}
-                >
-                  {p.code.replace("PIL-", "")}
-                </button>
-              ))}
+        {/* Dispatch Action Notification Banner */}
+        {dispatchAlert && (
+          <DashboardCard className="col-span-full py-3">
+            <CardContent className="flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-foreground">
+                <Radio className="size-4 shrink-0 text-emerald-500 animate-pulse" />
+                <span className="font-medium">{dispatchAlert}</span>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setDispatchAlert(null)}
+                aria-label="Dismiss dispatch alert"
+              >
+                <X />
+              </Button>
+            </CardContent>
+          </DashboardCard>
+        )}
+
+        {/* 2. Map Filter Layers Toolbar */}
+        <DashboardCard className="col-span-full py-3">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 pr-1 text-muted-foreground">
+                <Layers className="size-3.5" />
+                <span className="font-medium text-foreground">
+                  Map Layers:
+                </span>
+              </div>
+
+              <Button
+                type="button"
+                size="sm"
+                variant={layerContours ? "default" : "outline"}
+                onClick={() => setLayerContours(!layerContours)}
+                className="cursor-pointer"
+              >
+                <Mountain className="size-3.5" />
+                <span>Bench Contours ({currentPit.elevationDatum})</span>
+              </Button>
+
+              <Button
+                type="button"
+                size="sm"
+                variant={layerCavitation ? "destructive" : "outline"}
+                onClick={() => setLayerCavitation(!layerCavitation)}
+                className="cursor-pointer"
+              >
+                <AlertTriangle className="size-3.5" />
+                <span>Hard Stratum Stress Radar</span>
+              </Button>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>RTK Lock: <strong>&plusmn;2.4cm Fix</strong></span>
-          </div>
-        </div>
-      </div>
+            {/* Semantic Legend */}
+            <div className="flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-rose-500" />
+                <span>Critical Stress (&gt;90)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-amber-500" />
+                <span>Elevated Load</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-emerald-500" />
+                <span>Nominal</span>
+              </div>
+            </div>
+          </CardContent>
+        </DashboardCard>
 
-      {/* Dispatch Action Notification Toast */}
-      {dispatchAlert && (
-        <div className="p-3.5 bg-orange-50 border border-orange-200 rounded-xl text-xs text-orange-900 font-medium flex items-center justify-between shadow-xs animate-fadeIn">
-          <div className="flex items-center gap-2">
-            <Radio className="w-4 h-4 text-orange-600 animate-pulse" />
-            <span>{dispatchAlert}</span>
-          </div>
-          <button onClick={() => setDispatchAlert(null)} className="text-orange-700 font-bold hover:text-orange-950">
-            ✕
-          </button>
-        </div>
-      )}
-
-      {/* 2. Map Filter Layers Bar */}
-      <div className="bg-white border border-slate-200/70 p-3.5 rounded-xl shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
-        <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-orange-600" />
-          <span className="font-bold text-slate-900">Map Geospatial Layers:</span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setLayerContours(!layerContours)}
-            className={`px-3 py-1.5 rounded-lg border font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-              layerContours
-                ? "bg-slate-900 text-white border-slate-900 shadow-xs"
-                : "bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100"
-            }`}
-          >
-            <Mountain className="w-3.5 h-3.5" />
-            <span>Bench Contours ({currentPit.elevationDatum})</span>
-          </button>
-
-          <button
-            onClick={() => setLayerCavitation(!layerCavitation)}
-            className={`px-3 py-1.5 rounded-lg border font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-              layerCavitation
-                ? "bg-red-600 text-white border-red-600 shadow-xs"
-                : "bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100"
-            }`}
-          >
-            <AlertTriangle className="w-3.5 h-3.5" />
-            <span>Hard Stratum Stress Radar</span>
-          </button>
-        </div>
-
-        {/* Legend */}
-        <div className="flex items-center gap-4 text-[11px] text-slate-500">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-            <span>Critical Stress (&gt;90)</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-            <span>Elevated Load</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <span>Nominal</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Main Split View: Topographical Pit Map SVG vs Spatial Dispatch Inspector */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left (8 Cols): Topographical Pit Map SVG */}
-        <div className="xl:col-span-8 bg-slate-100/80 border border-slate-200/70 rounded-2xl overflow-hidden shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] relative">
-          {/* Subtle Map Coordinate Watermark */}
-          <div className="absolute top-4 left-4 z-10 flex items-center gap-2 bg-white/90 text-slate-700 px-3 py-1.5 rounded-xl border border-slate-200/70 text-xs shadow-xs">
-            <MapPin className="w-3.5 h-3.5 text-orange-600" />
-            <span className="font-semibold">{currentPit.name.split("—")[0]} Center ({currentPit.coords})</span>
+        {/* 3. Left (8 Cols): Topographical Pit Map SVG (Theme Adaptive) */}
+        <DashboardCard
+          className="relative flex flex-col justify-center gap-0 bg-muted p-0 xl:col-span-8"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+          }}
+        >
+          {/* Coordinate Watermark */}
+          <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1 text-xs text-foreground backdrop-blur-xs">
+            <MapPin className="size-3.5 text-muted-foreground" />
+            <span className="font-medium">
+              {currentPit.name.split("—")[0]} Center ({currentPit.coords})
+            </span>
           </div>
 
           {/* SVG Map Canvas */}
-          <svg viewBox="0 0 1000 680" className="w-full h-auto select-none">
+          <svg
+            viewBox="0 0 1000 680"
+            className="h-auto w-full flex-1 select-none"
+            role="group"
+            aria-label={`Topographical map of ${currentPit.name}`}
+          >
             <defs>
-              <pattern id="pitGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(0,0,0,0.03)" strokeWidth="1" />
-              </pattern>
-
               <radialGradient id="stressHeatmap" cx="44%" cy="58%" r="35%">
-                <stop offset="0%" stopColor="#EF4444" stopOpacity="0.25" />
+                <stop offset="0%" stopColor="#EF4444" stopOpacity="0.24" />
                 <stop offset="50%" stopColor="#F59E0B" stopOpacity="0.12" />
                 <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
               </radialGradient>
             </defs>
 
-            {/* Base Pit Texture */}
-            <rect width="1000" height="680" fill={currentPit.baseColor} />
-            <rect width="1000" height="680" fill="url(#pitGrid)" />
+            {/* Transparent canvas over unified pit grid card surface */}
+            <rect width="1000" height="680" fill="transparent" />
 
             {/* Hard Rock Stress Overlay Layer */}
             {layerCavitation && (
@@ -495,32 +552,72 @@ export default function FleetMapPage() {
 
             {/* Elevation Contours Layer */}
             {layerContours && (
-              <g stroke="#CBD5E1" fill="none" strokeWidth="1.2">
+              <g
+                stroke="var(--muted-foreground)"
+                strokeOpacity="0.35"
+                fill="none"
+                strokeWidth="1.2"
+              >
                 <path d="M 50,220 C 180,90 820,90 950,220 C 990,360 920,580 800,640 C 600,680 280,680 120,620 C 20,530 10,320 50,220 Z" />
-                <text x="70" y="240" fill="#94A3B8" fontSize="10" fontWeight="bold">-60m RL Outer Rim</text>
+                <text
+                  x="70"
+                  y="240"
+                  fill="var(--muted-foreground)"
+                  stroke="none"
+                  fontSize="10"
+                  fontWeight="600"
+                >
+                  -60m RL Outer Rim
+                </text>
 
                 <path d="M 160,260 C 280,180 720,180 840,260 C 880,380 820,520 720,570 C 560,600 320,600 210,540 C 130,470 120,340 160,260 Z" />
-                <text x="180" y="280" fill="#94A3B8" fontSize="10" fontWeight="bold">-100m RL Intermediate</text>
+                <text
+                  x="180"
+                  y="280"
+                  fill="var(--muted-foreground)"
+                  stroke="none"
+                  fontSize="10"
+                  fontWeight="600"
+                >
+                  -100m RL Intermediate
+                </text>
 
-                <path d="M 280,310 C 380,240 620,240 720,310 C 760,400 700,480 620,510 C 490,530 360,530 300,480 C 250,420 250,360 280,310 Z" stroke="#94A3B8" strokeWidth="1.5" />
-                <text x="300" y="330" fill="#64748B" fontSize="10" fontWeight="bold">{currentPit.elevationDatum}</text>
+                <path
+                  d="M 280,310 C 380,240 620,240 720,310 C 760,400 700,480 620,510 C 490,530 360,530 300,480 C 250,420 250,360 280,310 Z"
+                  stroke="var(--muted-foreground)"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.5"
+                />
+                <text
+                  x="300"
+                  y="330"
+                  fill="var(--foreground)"
+                  fillOpacity="0.7"
+                  stroke="none"
+                  fontSize="10"
+                  fontWeight="600"
+                >
+                  {currentPit.elevationDatum}
+                </text>
               </g>
             )}
 
             {/* Haul Roads Layer */}
-            <path 
-              d="M 120,620 Q 300,500 500,430 T 800,280" 
-              fill="none" 
-              stroke="#E2E8F0" 
-              strokeWidth="12" 
-              strokeLinecap="round" 
+            <path
+              d="M 120,620 Q 300,500 500,430 T 800,280"
+              fill="none"
+              stroke="var(--background)"
+              strokeOpacity="0.85"
+              strokeWidth="12"
+              strokeLinecap="round"
             />
-            <path 
-              d="M 120,620 Q 300,500 500,430 T 800,280" 
-              fill="none" 
-              stroke="#94A3B8" 
-              strokeWidth="2" 
-              strokeDasharray="6 6" 
+            <path
+              d="M 120,620 Q 300,500 500,430 T 800,280"
+              fill="none"
+              stroke="var(--muted-foreground)"
+              strokeOpacity="0.55"
+              strokeWidth="2"
+              strokeDasharray="6 6"
             />
 
             {/* Machine Markers for CURRENT PIT ONLY */}
@@ -533,19 +630,28 @@ export default function FleetMapPage() {
                 unit.status === "critical"
                   ? "#EF4444"
                   : unit.status === "warning"
-                  ? "#F59E0B"
-                  : "#10B981";
+                    ? "#F59E0B"
+                    : "#10B981";
 
               return (
                 <g
                   key={unit.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Select excavator ${unit.id} — ${unit.model} (${unit.badge})`}
                   onClick={() => setSelectedUnitId(unit.id)}
-                  className="cursor-pointer group select-none"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedUnitId(unit.id);
+                    }
+                  }}
+                  className="group cursor-pointer outline-none select-none"
                 >
-                  {/* Invisible enlarged hit area for effortless clicking without jumping */}
+                  {/* Invisible enlarged hit area */}
                   <circle cx={cx} cy={cy + 10} r="32" fill="transparent" />
 
-                  {/* Stationary hover ring highlight */}
+                  {/* Hover ring highlight */}
                   <circle
                     cx={cx}
                     cy={cy}
@@ -553,10 +659,17 @@ export default function FleetMapPage() {
                     fill="none"
                     stroke={color}
                     strokeWidth="1.5"
-                    className="opacity-0 group-hover:opacity-60 transition-opacity duration-150"
+                    className="opacity-0 transition-opacity duration-150 group-hover:opacity-60"
                   />
                   {unit.status === "critical" && (
-                    <circle cx={cx} cy={cy} r="24" fill={color} opacity="0.2" className="animate-ping" />
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r="24"
+                      fill={color}
+                      opacity="0.2"
+                      className="animate-ping"
+                    />
                   )}
 
                   <circle
@@ -564,40 +677,69 @@ export default function FleetMapPage() {
                     cy={cy}
                     r={isSelected ? 16 : 13}
                     fill={color}
-                    stroke="#FFFFFF"
+                    stroke="var(--background)"
                     strokeWidth="3"
-                    className="shadow-lg"
                   />
 
                   {isSelected && (
                     <>
-                      <circle cx={cx} cy={cy} r="22" fill="none" stroke={color} strokeWidth="2" opacity="0.8" />
-                      <circle cx={cx} cy={cy} r="28" fill="none" stroke={color} strokeWidth="1" strokeDasharray="3 3" opacity="0.6" />
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r="22"
+                        fill="none"
+                        stroke={color}
+                        strokeWidth="2"
+                        opacity="0.8"
+                      />
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r="28"
+                        fill="none"
+                        stroke={color}
+                        strokeWidth="1"
+                        strokeDasharray="3 3"
+                        opacity="0.6"
+                      />
                     </>
                   )}
 
-                  <text x={cx} y={cy + 3.5} textAnchor="middle" fill="white" fontSize="10" fontWeight="bold">
+                  <text
+                    x={cx}
+                    y={cy + 3.5}
+                    textAnchor="middle"
+                    fill="#FFFFFF"
+                    fontSize="10"
+                    fontWeight="bold"
+                  >
                     {unit.id.replace("EX-", "")}
                   </text>
 
                   <g transform={`translate(${cx}, ${cy + 22})`}>
-                    <rect 
-                      x="-24" 
-                      y="0" 
-                      width="48" 
-                      height="16" 
-                      rx="5" 
-                      fill={isSelected ? "#0F172A" : "rgba(255, 255, 255, 0.95)"} 
-                      stroke={isSelected ? "#0F172A" : "#E2E8F0"} 
-                      strokeWidth="1" 
+                    <rect
+                      x="-24"
+                      y="0"
+                      width="48"
+                      height="16"
+                      rx="4"
+                      fill={
+                        isSelected ? "var(--foreground)" : "var(--background)"
+                      }
+                      stroke={
+                        isSelected ? "var(--foreground)" : "var(--border)"
+                      }
+                      strokeWidth="1"
                     />
-                    <text 
-                      x="0" 
-                      y="11.5" 
-                      textAnchor="middle" 
-                      fill={isSelected ? "#FFFFFF" : "#475569"} 
-                      fontSize="9.5" 
-                      fontWeight="bold"
+                    <text
+                      x="0"
+                      y="11.5"
+                      textAnchor="middle"
+                      fill={
+                        isSelected ? "var(--background)" : "var(--foreground)"
+                      }
+                      fontSize="9.5"
+                      fontWeight="600"
                     >
                       {unit.id}
                     </text>
@@ -608,162 +750,223 @@ export default function FleetMapPage() {
           </svg>
 
           {/* Map Scale and Compass */}
-          <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between text-xs text-slate-500 font-sans">
-            <div className="flex items-center gap-2 bg-white/90 text-slate-800 px-2.5 py-1 rounded border border-slate-200/70 shadow-xs">
-              <span className="font-semibold">SCALE</span>
-              <div className="w-16 h-1 bg-slate-500 rounded"></div>
-              <span>100m</span>
+          <div className="absolute right-3.5 bottom-3.5 left-3.5 z-10 flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1 text-foreground backdrop-blur-xs">
+              <span className="font-mono text-[10px] font-medium">SCALE</span>
+              <div className="h-0.5 w-16 bg-foreground/60" />
+              <span className="font-mono text-[11px]">100m</span>
             </div>
-            <div className="bg-white/90 px-2.5 py-1 rounded border border-slate-200/70 text-slate-700 shadow-xs">
-              Pit Heading: <strong>{currentPit.heading}</strong>
-            </div>
-          </div>
-        </div>
-
-        {/* Right (4 Cols): SPATIAL & DISPATCH CONTEXT INSPECTOR */}
-        <div className="xl:col-span-4 space-y-4 font-sans text-xs">
-          {/* Header Card: Identity & Status */}
-          <div className="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] flex items-center justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-lg font-bold text-slate-900">{currentUnit.id}</h3>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
-                  currentUnit.status === "critical"
-                    ? "bg-red-100 border-red-200 text-red-700"
-                    : currentUnit.status === "warning"
-                    ? "bg-amber-100 border-amber-200 text-amber-800"
-                    : "bg-emerald-100 border-emerald-200 text-emerald-800"
-                }`}>
-                  {currentUnit.badge}
-                </span>
-              </div>
-              <div className="text-xs text-slate-500 mt-1">
-                {currentUnit.model} • Sn: {currentUnit.sn}
-              </div>
-            </div>
-
-            <div className="text-right">
-              <div className="text-[10px] text-slate-500 uppercase font-bold">Stress Index</div>
-              <div className={`text-2xl font-bold ${
-                currentUnit.cmsi >= 90 ? "text-red-600" : currentUnit.cmsi >= 70 ? "text-amber-600" : "text-emerald-600"
-              }`}>
-                {currentUnit.cmsi} <span className="text-xs text-slate-500 font-normal">CMSI</span>
-              </div>
+            <div className="rounded-md border bg-background/90 px-2.5 py-1 text-foreground backdrop-blur-xs">
+              Pit Heading:{" "}
+              <strong className="font-mono font-medium">
+                {currentPit.heading}
+              </strong>
             </div>
           </div>
+        </DashboardCard>
 
-          {/* Anomaly / Status Alert Banner */}
-          <div className={`p-4 rounded-xl border shadow-xs ${
-            currentUnit.status === "critical"
-              ? "bg-red-50/80 border-red-200 text-red-900"
-              : currentUnit.status === "warning"
-              ? "bg-amber-50/80 border-amber-200 text-amber-900"
-              : "bg-emerald-50/80 border-emerald-200 text-emerald-900"
-          }`}>
-            <div className="flex items-start gap-3">
-              <ShieldAlert className={`w-5 h-5 shrink-0 mt-0.5 ${
-                currentUnit.status === "critical" ? "text-red-600" : currentUnit.status === "warning" ? "text-amber-600" : "text-emerald-600"
-              }`} />
-              <div>
-                <div className="text-xs font-bold">{currentUnit.title}</div>
-                <div className="text-[11px] mt-0.5 leading-relaxed opacity-90">{currentUnit.detail}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 1: Geotechnical Ground & Stratum Risk */}
-          <div className="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] space-y-3">
-            <div className="text-xs font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-1.5">
-              <Mountain className="w-3.5 h-3.5 text-orange-600" />
-              <span>Geotechnical Pit Environment</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span className="text-[10px] text-slate-500 uppercase block">Active Bench & RL</span>
-                <span className="font-bold text-slate-900 mt-0.5 block">{currentUnit.site}</span>
-                <span className="text-[10px] text-slate-500 font-mono">{currentUnit.elevation}</span>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span className="text-[10px] text-slate-500 uppercase block">Rock Stratum</span>
-                <span className="font-bold text-slate-900 mt-0.5 block">{currentUnit.rock}</span>
-                <span className="text-[10px] text-slate-500">{currentUnit.rockRisk}</span>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 col-span-2 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-slate-500 uppercase block">Slope Stability (Factor of Safety)</span>
-                  <span className="font-semibold text-slate-800 mt-0.5 block">{currentUnit.slopeFos}</span>
+        {/* 4. Right (4 Cols): Spatial & Dispatch Context Inspector */}
+        <div className="grid grid-cols-1 gap-px bg-border xl:col-span-4">
+          {/* Identity & CMSI */}
+          <DashboardCard className="py-4">
+            <CardContent className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-mono text-base font-semibold text-foreground">
+                    {currentUnit.id}
+                  </h3>
+                  <StatusBadge tone={unitTone} className="text-[10px]">
+                    {currentUnit.badge}
+                  </StatusBadge>
                 </div>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">
-                  PASS
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 2: Cabin Operator & Hauler Dispatch */}
-          <div className="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] space-y-3">
-            <div className="text-xs font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-1.5">
-              <Truck className="w-3.5 h-3.5 text-sky-600" />
-              <span>Cabin & Hauler Fleet Dispatch</span>
-            </div>
-
-            <div className="space-y-2 text-[11px]">
-              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200/70">
-                <span className="text-slate-500">Operator On-Duty</span>
-                <span className="font-bold text-slate-900">{currentUnit.operator} ({currentUnit.shift})</span>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {currentUnit.model} &bull; Sn: {currentUnit.sn}
+                </div>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200/70">
-                <span className="text-slate-500">Fleet Comms VHF</span>
-                <span className="font-semibold text-orange-600 font-mono">{currentUnit.vhfChannel}</span>
+              <div className="shrink-0 text-right">
+                <div className="font-mono text-[10px] text-muted-foreground uppercase">
+                  Stress Index
+                </div>
+                <div
+                  className={cn(
+                    "font-mono text-2xl font-semibold tabular-nums",
+                    currentUnit.cmsi >= 90
+                      ? "text-rose-600 dark:text-rose-400"
+                      : currentUnit.cmsi >= 70
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-emerald-600 dark:text-emerald-400"
+                  )}
+                >
+                  {currentUnit.cmsi}
+                  <span className="ml-1 font-sans text-[11px] font-normal text-muted-foreground">
+                    CMSI
+                  </span>
+                </div>
               </div>
+            </CardContent>
+          </DashboardCard>
 
-              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200/70">
-                <span className="text-slate-500">Paired Haul Truck</span>
-                <span className="font-bold text-slate-900">{currentUnit.pairedTruck} &bull; {currentUnit.cycleProgress}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 3: Actionable Dispatch Controls & Deep-Dive Link */}
-          <div className="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.02)] space-y-2.5">
-            <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-              Dispatcher Operational Actions
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={handleRadioCall}
-                className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl border border-slate-200 transition cursor-pointer flex items-center justify-center gap-1.5 text-xs"
+          {/* Anomaly / Status Alert */}
+          <DashboardCard className="py-4">
+            <CardContent>
+              <div
+                className={cn(
+                  "flex items-start gap-2.5 border p-3 text-xs",
+                  unitTone === "critical"
+                    ? "border-rose-500/25 bg-rose-500/5"
+                    : unitTone === "warning"
+                      ? "border-amber-500/25 bg-amber-500/5"
+                      : "border-emerald-500/25 bg-emerald-500/5"
+                )}
               >
-                <PhoneCall className="w-3.5 h-3.5 text-orange-600" />
-                <span>Call VHF Cab</span>
-              </button>
+                <ShieldAlert
+                  className={cn(
+                    "mt-0.5 size-4 shrink-0",
+                    unitTone === "critical"
+                      ? "text-rose-600 dark:text-rose-400"
+                      : unitTone === "warning"
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-emerald-600 dark:text-emerald-400"
+                  )}
+                />
+                <div>
+                  <div className="font-medium text-foreground">
+                    {currentUnit.title}
+                  </div>
+                  <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    {currentUnit.detail}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </DashboardCard>
 
-              <button
-                onClick={handleReroute}
-                className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl border border-slate-200 transition cursor-pointer flex items-center justify-center gap-1.5 text-xs"
-              >
-                <Navigation className="w-3.5 h-3.5 text-sky-600" />
-                <span>Reroute Bench</span>
-              </button>
-            </div>
+          {/* Geotechnical Pit Environment */}
+          <DashboardCard className="gap-0">
+            <CardHeader className="border-b py-3">
+              <CardTitle className="flex items-center gap-1.5 text-xs font-medium">
+                <Mountain className="size-3.5 text-muted-foreground" />
+                <span>Geotechnical Pit Environment</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="grid grid-cols-2 gap-px bg-border text-[11px]">
+                <div className="bg-background p-3">
+                  <span className="block font-mono text-[10px] text-muted-foreground uppercase">
+                    Active Bench &amp; RL
+                  </span>
+                  <span className="mt-0.5 block font-medium text-foreground">
+                    {currentUnit.site}
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    {currentUnit.elevation}
+                  </span>
+                </div>
+                <div className="bg-background p-3">
+                  <span className="block font-mono text-[10px] text-muted-foreground uppercase">
+                    Rock Stratum
+                  </span>
+                  <span className="mt-0.5 block font-medium text-foreground">
+                    {currentUnit.rock}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {currentUnit.rockRisk}
+                  </span>
+                </div>
+                <div className="col-span-2 flex items-center justify-between gap-2 bg-background p-3">
+                  <div>
+                    <span className="block font-mono text-[10px] text-muted-foreground uppercase">
+                      Slope Stability (Factor of Safety)
+                    </span>
+                    <span className="mt-0.5 block font-medium text-foreground">
+                      {currentUnit.slopeFos}
+                    </span>
+                  </div>
+                  <StatusBadge tone="nominal" className="font-mono text-[10px]">
+                    PASS
+                  </StatusBadge>
+                </div>
+              </div>
+            </CardContent>
+          </DashboardCard>
 
-            {/* Link to Deep-Dive Diagnostics */}
-            <Link
-              href={`/diagnostics?unit=${currentUnit.id}`}
-              className="w-full mt-1 p-2.5 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl transition shadow-md shadow-orange-500/20 cursor-pointer flex items-center justify-center gap-2 text-xs"
-            >
-              <Activity className="w-4 h-4" />
-              <span>Investigate Sensor Forensics (FFT)</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          {/* Cabin Operator & Hauler Dispatch */}
+          <DashboardCard className="gap-0">
+            <CardHeader className="border-b py-3">
+              <CardTitle className="flex items-center gap-1.5 text-xs font-medium">
+                <Truck className="size-3.5 text-muted-foreground" />
+                <span>Cabin &amp; Hauler Fleet Dispatch</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-0">
+              <div className="divide-y divide-border text-[11px]">
+                <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                  <span className="text-muted-foreground">Operator On-Duty</span>
+                  <span className="text-right font-medium text-foreground">
+                    {currentUnit.operator} ({currentUnit.shift})
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                  <span className="text-muted-foreground">Fleet Comms VHF</span>
+                  <span className="font-mono font-medium text-foreground">
+                    {currentUnit.vhfChannel}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                  <span className="text-muted-foreground">
+                    Paired Haul Truck
+                  </span>
+                  <span className="text-right font-medium text-foreground">
+                    {currentUnit.pairedTruck} &bull; {currentUnit.cycleProgress}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </DashboardCard>
+
+          {/* Dispatcher Operational Actions */}
+          <DashboardCard className="gap-3 py-4">
+            <CardHeader className="py-0">
+              <CardDescription className="font-mono text-[10px] uppercase">
+                Dispatcher Operational Actions
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRadioCall}
+                  className="cursor-pointer"
+                >
+                  <PhoneCall className="size-3.5" />
+                  Call VHF Cab
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleReroute}
+                  className="cursor-pointer"
+                >
+                  <Navigation className="size-3.5" />
+                  Reroute Bench
+                </Button>
+              </div>
+
+              <Button asChild size="sm" className="w-full">
+                <Link href={`/diagnostics?unit=${currentUnit.id}`}>
+                  <Activity className="size-3.5" />
+                  <span>Investigate Sensor Forensics (FFT)</span>
+                  <ArrowUpRight className="size-3.5" />
+                </Link>
+              </Button>
+            </CardContent>
+          </DashboardCard>
         </div>
-      </div>
+      </HairlineGrid>
     </div>
   );
 }
