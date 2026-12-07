@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HexagonIcon } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { navGroups } from "@/components/nav-config";
 import { NavGroup } from "@/components/nav-group";
 import {
@@ -38,7 +38,7 @@ export default function Sidebar() {
       <SidebarHeader className="h-14 justify-center border-b px-2">
         <SidebarMenuButton asChild tooltip="TerraCortex">
           <Link href="/">
-            <HexagonIcon className="size-4 shrink-0 text-foreground" />
+            <BrandLogo className="h-4.5 w-auto group-data-[collapsible=icon]:size-4" />
             <span className="font-medium text-foreground!">TerraCortex</span>
           </Link>
         </SidebarMenuButton>

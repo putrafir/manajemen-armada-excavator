@@ -7,12 +7,12 @@ import {
   Cpu,
   Eye,
   EyeOff,
-  Hexagon,
   Lock,
   Mail,
   ShieldCheck,
 } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { DecorIcon } from "@/components/decor-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -36,8 +36,8 @@ export default function LoginPage() {
         <div className="space-y-6">
           {/* Brand Logo */}
           <div className="flex flex-col items-center text-center">
-            <div className="mb-3 flex size-10 items-center justify-center rounded-lg border bg-primary text-primary-foreground">
-              <Hexagon className="size-5" />
+            <div className="mb-3 flex h-11 items-center justify-center rounded-lg border bg-muted/30 px-3">
+              <BrandLogo className="h-6 w-auto" />
             </div>
             <h1 className="font-heading text-base font-medium tracking-tight text-foreground">
               TerraCortex
